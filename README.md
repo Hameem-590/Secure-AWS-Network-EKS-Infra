@@ -181,10 +181,4 @@ No AWS credentials are needed for CI.
 
 ---
 
-## What I'd add for production
 
-- A separate `envs/prod` with `single_nat_gateway = false`, three AZs, `db_deletion_protection = true`
-- Transit Gateway instead of peering once there are more than a few VPCs
-- AWS Load Balancer Controller + ExternalDNS, Karpenter for node autoscaling
-- Interface VPC endpoints (ECR, STS, CloudWatch) to cut NAT traffic further
-- Plan/apply from CI using GitHub OIDC → IAM role, with no long-lived keys
