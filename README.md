@@ -156,15 +156,6 @@ enable_hybrid_dns   = true
 
 ---
 
-## Verification output
-
-<!-- Add screenshots after you deploy: `make verify` output, the EKS console, the VPC resource map, the VPN tunnel status -->
-
-| | |
-|---|---|
-| `make verify` | _screenshot_ |
-| VPC resource map | _screenshot_ |
-| `kubectl get nodes -o wide` | _screenshot_ |
 
 ---
 
