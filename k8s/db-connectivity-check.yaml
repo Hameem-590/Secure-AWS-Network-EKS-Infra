@@ -1,0 +1,43 @@
+# End-to-end path test: pod -> CoreDNS -> Route 53 private zone ->
+# NetworkPolicy -> node SG -> NACL -> RDS SG -> PostgreSQL.
+# pg_isready needs no credentials, so no secret is mounted.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-connectivity-check
+  namespace: app
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        db-client: "true"
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pg-isready
+          image: postgres:17-alpine
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "Resolving db.platform.internal ..."
+              getent hosts db.platform.internal || exit 1
+              pg_isready -h db.platform.internal -p 5432 -t 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi

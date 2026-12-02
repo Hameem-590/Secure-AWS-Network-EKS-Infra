@@ -1,0 +1,21 @@
+# Checkov scans Terraform and Kubernetes manifests on every push.
+# The skips below are accepted trade-offs for a lab environment and are
+# explained in docs/security.md. Run in report mode: findings show up in
+# the CI log for review instead of blocking the pipeline.
+soft-fail: true
+compact: true
+skip-check:
+  # Public EKS endpoint is only enabled when locked to explicit CIDRs
+  # (a variable validation rejects 0.0.0.0/0).
+  - CKV_AWS_39
+  - CKV_AWS_38
+  # KMS keys use the default account-root key policy.
+  - CKV2_AWS_64
+  # Log groups use CloudWatch's default encryption, not a CMK each.
+  - CKV_AWS_158
+  # State bucket: no cross-region replication, access-log bucket or event notifications.
+  - CKV_AWS_144
+  - CKV_AWS_18
+  - CKV2_AWS_62
+  # Sample manifests pin images by tag, not digest.
+  - CKV_K8S_43
